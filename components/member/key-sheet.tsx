@@ -9,6 +9,8 @@ import { KEY_STATE_LABEL, keyState, type KeyState } from "@/lib/rules";
 import { useStore } from "@/lib/store";
 import type { AkerunKey, Reservation } from "@/lib/types";
 import { Button, Sheet } from "../ui";
+import Image from "next/image";
+import entrancePhoto from "@/assets/photos/entrance-lock.webp";
 
 export function KeyPill({ state }: { state: KeyState }) {
   const map: Record<KeyState, string> = {
@@ -108,7 +110,15 @@ export function KeySheet({ reservation, akKey, open, onClose }: { reservation: R
         </div>
       )}
 
-      <dl className="mt-4 divide-y divide-line-2 rounded-xl border border-line-2 px-4 text-[13px]">
+      <div className="mt-4 flex items-center gap-3 rounded-xl bg-surface p-2.5 pr-3.5">
+        <Image src={entrancePhoto} alt="入口のスマートロックにスマホをかざしている様子" sizes="80px" placeholder="blur" className="h-[72px] w-[60px] shrink-0 rounded-lg object-cover object-[52%_40%]" />
+        <div className="min-w-0">
+          <p className="text-[13px] font-bold">入室のしかた</p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-ink-3">入口のAkerunにスマホを近づけるか、上のボタンをタップすると解錠します。開始{keyBefore}分前から入室できます。</p>
+        </div>
+      </div>
+
+      <dl className="mt-3 divide-y divide-line-2 rounded-xl border border-line-2 px-4 text-[13px]">
         <div className="flex justify-between py-2.5">
           <dt className="text-ink-3">発行日時</dt>
           <dd className="font-medium">{fmtDateTime(akKey.issuedAt)}</dd>

@@ -73,7 +73,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const nav = (
     <nav className="flex h-full flex-col">
       <div className="flex h-16 items-center gap-2.5 px-5">
-        <LogoMark size={30} />
+        <LogoMark size={30} className="ring-1 ring-white/20" />
         <div className="leading-none">
           <p className="font-en text-[13px] font-extrabold tracking-tight text-white">
             GOLF STUDIO <span className="text-sun-400">24</span>

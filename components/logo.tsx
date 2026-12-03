@@ -1,26 +1,38 @@
+import Image from "next/image";
 import { cx } from "@/lib/format";
+import flagMark from "@/assets/brand/logo-mark.webp";
+import clockMark from "@/assets/brand/logo-mark-clock.webp";
+
+/**
+ * ロゴシンボルの切り替え
+ * - "flag"  … 扉×フラッグ（無人運営・入室キー）※採用中
+ * - "clock" … ゴルフボール×時計（24時間営業）
+ * ブラウザのタブ用アイコン（app/icon.png・app/apple-icon.png）は "flag" から作成しています。
+ */
+const LOGO_VARIANT: "flag" | "clock" = "flag";
 
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" className={className} aria-hidden>
-      <rect width="40" height="40" rx="10" fill="#012677" />
-      <path d="M15 30V9" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M16 9.5 28 14l-12 4.5Z" fill="#FDD247" />
-      <ellipse cx="20" cy="30.5" rx="9" ry="2.2" fill="#fff" opacity=".25" />
-      <circle cx="26" cy="27.5" r="3" fill="#fff" />
-    </svg>
+    <Image
+      src={LOGO_VARIANT === "flag" ? flagMark : clockMark}
+      alt=""
+      width={size}
+      height={size}
+      draggable={false}
+      className={cx("shrink-0 select-none rounded-[11%]", className)}
+    />
   );
 }
 
 export function Logo({ className, light = false, sub }: { className?: string; light?: boolean; sub?: string }) {
   return (
     <span className={cx("inline-flex items-center gap-2.5", className)}>
-      <LogoMark size={32} />
+      <LogoMark size={34} />
       <span className="leading-none">
-        <span className={cx("font-en block text-[15px] font-extrabold tracking-tight", light ? "text-white" : "text-navy-700")}>
+        <span className={cx("font-en block whitespace-nowrap text-[15px] font-extrabold tracking-tight", light ? "text-white" : "text-navy-700")}>
           GOLF STUDIO <span className="text-sun-500">24</span>
         </span>
-        {sub && <span className={cx("mt-1 block text-[10px] font-bold tracking-wider", light ? "text-white/60" : "text-ink-3")}>{sub}</span>}
+        {sub && <span className={cx("mt-1 block whitespace-nowrap text-[10px] font-bold tracking-wider", light ? "text-white/60" : "text-ink-3")}>{sub}</span>}
       </span>
     </span>
   );

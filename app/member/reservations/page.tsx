@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CalendarPlus, CalendarX, ClipboardList, KeyRound, RefreshCw } from "lucide-react";
+import { CalendarPlus, CalendarX, KeyRound, RefreshCw } from "lucide-react";
 import { fmtDate, minToTime, relativeDayLabel } from "@/lib/date";
 import { cx } from "@/lib/format";
 import { useMe, useNow } from "@/lib/hooks";
@@ -52,7 +52,7 @@ export default function ReservationsPage() {
         {list.length === 0 ? (
           <div className="rounded-2xl bg-white shadow-card">
             <EmptyState
-              icon={<ClipboardList size={22} />}
+              art="calendar"
               title={tab === "upcoming" ? "今後の予約はありません" : "利用履歴はまだありません"}
               action={
                 tab === "upcoming" ? (

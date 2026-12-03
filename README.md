@@ -58,7 +58,17 @@ app/            画面（App Router）
   member/       会員アプリ（スマホ表示）
   admin/        店舗管理画面
   checkout/     リンク型決済画面（デモ）
+  icon.png・apple-icon.png・opengraph-image.jpg   タブ用アイコン・URLプレビュー画像
 components/     UI部品（ui.tsx・会員／管理画面用コンポーネント）
+  device/       スマホ実機の外観（フレーム・ステータスバー・ダイナミックアイランド）
+  line-art.tsx  線画イラスト（文字色で線の色を変更可能）
+assets/         画像（WebP）
+  brand/        ロゴ（logo.tsx の LOGO_VARIANT で2案を切り替え）
+  photos/       写真
+  line/         線画イラスト
+  ui/           トップのスマホに表示するデモ画面のキャプチャ
+docs/
+  image-prompts.md  画像生成プロンプト集と組み込み状況
 lib/
   types.ts      データ型
   seed.ts       仮想データの生成（会員56名・予約・決済・合鍵など）

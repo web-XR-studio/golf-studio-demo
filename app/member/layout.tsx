@@ -3,6 +3,8 @@ import { ArrowLeft, MonitorSmartphone } from "lucide-react";
 import { ClientGate } from "@/components/client-gate";
 import { MemberShell, DemoPanel } from "@/components/member/shell";
 import { Logo } from "@/components/logo";
+import { DynamicIsland, Glare, HomeIndicator, PhoneButtons } from "@/components/device/phone";
+import { DeviceStatusBar } from "@/components/member/device-status-bar";
 
 export const metadata = { title: "会員アプリ" };
 
@@ -34,11 +36,24 @@ export default function MemberLayout({ children }: LayoutProps<"/member">) {
         </Link>
       </aside>
 
-      {/* phone frame */}
-      <div className="relative mx-auto h-[100dvh] w-full max-w-[440px] overflow-hidden bg-surface [transform:translateZ(0)] sm:mx-0 sm:h-[min(880px,calc(100dvh-48px))] sm:rounded-[36px] sm:shadow-pop sm:ring-[10px] sm:ring-ink">
-        <ClientGate>
-          <MemberShell>{children}</MemberShell>
-        </ClientGate>
+      {/* スマホ実機の外観（スマホ本体で開いたときは全画面表示） */}
+      <div className="relative w-full sm:h-[min(872px,calc(100dvh-48px))] sm:w-[418px] sm:shrink-0">
+        <PhoneButtons className="max-sm:hidden" />
+        <div className="h-[100dvh] sm:device-metal sm:absolute sm:inset-0 sm:h-auto sm:rounded-[66px] sm:p-[3px]">
+          <div className="h-full sm:device-bezel sm:rounded-[63px] sm:p-[11px]">
+            <div className="relative flex h-full flex-col overflow-hidden bg-surface [transform:translateZ(0)] sm:rounded-[52px] sm:[--home-indicator:20px]">
+              <DeviceStatusBar className="max-sm:hidden" />
+              <div className="relative min-h-0 flex-1 overflow-hidden [transform:translateZ(0)]">
+                <ClientGate>
+                  <MemberShell>{children}</MemberShell>
+                </ClientGate>
+              </div>
+              <DynamicIsland className="max-sm:hidden" />
+              <HomeIndicator className="max-sm:hidden" />
+              <Glare className="max-sm:hidden" />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

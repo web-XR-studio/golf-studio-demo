@@ -7,8 +7,9 @@ import { ArrowLeft, ChevronRight, Mail, MessageCircle } from "lucide-react";
 import { PERSONAS } from "@/lib/seed";
 import { useStore, toast } from "@/lib/store";
 import { Button, Field, Input, Modal, StatusBadge, useCloseOnHide } from "@/components/ui";
-import { HeroArt } from "@/components/member/hero-art";
+import Image from "next/image";
 import { LogoMark } from "@/components/logo";
+import studioNight from "@/assets/photos/studio-night.webp";
 
 const DEMO = [
   { id: PERSONAS.main, desc: "レギュラー／予約・入室キーの基本操作" },
@@ -42,21 +43,36 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-full bg-white">
-      <div className="relative overflow-hidden bg-gradient-to-b from-navy-700 to-navy-900 px-6 pb-4 pt-6 text-white">
-        <Link href="/" className="inline-flex items-center gap-1 text-[11px] font-bold text-white/60 hover:text-white">
+      <div className="relative isolate overflow-hidden bg-[#070f2b] px-6 pb-6 pt-4 text-white">
+        <Image src={studioNight} alt="夜のスタジオ。打席のスクリーンにゴルフコースが映っている" fill preload sizes="440px" placeholder="blur" className="-z-20 object-cover object-[80%_62%]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#070f2b_0%,rgba(7,15,43,0.72)_26%,rgba(7,15,43,0.18)_56%,rgba(7,15,43,0.82)_100%)]" />
+        <Link href="/" className="inline-flex items-center gap-1 text-[11px] font-bold text-white/70 hover:text-white">
           <ArrowLeft size={13} />
           デモトップ
         </Link>
         <div className="mt-4 flex items-center gap-2.5">
-          <LogoMark size={36} />
+          <LogoMark size={40} className="shadow-[0_6px_18px_rgba(0,0,0,0.35)] ring-1 ring-white/20" />
           <div>
             <p className="font-en text-lg font-extrabold leading-none tracking-tight">
               GOLF STUDIO <span className="text-sun-400">24</span>
             </p>
-            <p className="mt-1 text-[10px] font-bold tracking-wider text-white/60">24時間営業のインドアゴルフ</p>
+            <p className="mt-1 text-[10px] font-bold tracking-wider text-white/70">24時間営業のインドアゴルフ</p>
           </div>
         </div>
-        <HeroArt className="mt-3 w-full" />
+        <div className="mt-[118px]">
+          <p className="text-[22px] font-black leading-snug [text-shadow:0_2px_12px_rgba(0,0,0,0.45)]">
+            思い立ったら、
+            <br />
+            深夜でも早朝でも。
+          </p>
+          <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] font-bold">
+            {["全4打席", "24時間営業", "スマホで入室"].map((t) => (
+              <span key={t} className="rounded-full bg-white/15 px-2.5 py-1 ring-1 ring-white/25 backdrop-blur-sm">
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="px-6 pb-8 pt-6">

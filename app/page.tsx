@@ -19,33 +19,64 @@ import { ClientGate } from "@/components/client-gate";
 import { PersonaButton, ResetDemoButton } from "@/components/demo-actions";
 import { Logo } from "@/components/logo";
 import { DemoTag } from "@/components/ui";
+import { LineArt, type LineArtName } from "@/components/line-art";
+import { PHONE_H, PHONE_W, PhoneFrame, StatusBar } from "@/components/device/phone";
 import { buttonClass } from "@/lib/button";
+import { cx } from "@/lib/format";
+import Image from "next/image";
+import golfSwing from "@/assets/photos/golf-swing.webp";
+import boothNavy from "@/assets/photos/booth-navy.webp";
+import entranceLock from "@/assets/photos/entrance-lock.webp";
+import memberEntry from "@/assets/photos/member-entry.webp";
+import studioNight from "@/assets/photos/studio-night.webp";
+import memberPhone from "@/assets/photos/member-phone.webp";
+import ownerLaptop from "@/assets/photos/owner-laptop.webp";
+import memberHomeShot from "@/assets/ui/member-home.webp";
+
+// k は改行してよい位置で区切る（スマホ幅で語の途中で折り返さないように）
+const STATS: { art: LineArtName; v: string; k: string[] }[] = [
+  { art: "booth", v: "4", k: ["打席を", "個別に管理"] },
+  { art: "clock", v: "24h", k: ["無人運営に", "対応"] },
+  { art: "money", v: "1〜2万円", k: ["月額維持費の", "目安"] },
+];
 
 const SCENARIOS = [
   {
     no: "01",
-    icon: <KeyRound size={20} />,
+    icon: <KeyRound size={18} />,
+    photo: memberEntry,
+    pos: "object-[80%_50%]",
+    alt: "入口のスマートロックにスマホをかざしてチェックインする会員",
     title: "予約すると、入室キーが自動で発行される",
     desc: "4打席の空き状況から予約すると、Akerun APIで「開始10分前〜終了時刻」だけ有効な合鍵を自動発行。変更・キャンセル時は自動で再発行・削除されます。",
     persona: { id: "m_0001", label: "山本 健太さん（レギュラー）で体験", to: "/member/reserve" },
   },
   {
     no: "02",
-    icon: <SlidersHorizontal size={20} />,
+    icon: <SlidersHorizontal size={18} />,
+    photo: studioNight,
+    pos: "object-[86%_55%]",
+    alt: "夜のスタジオ。時間帯ごとに予約できるプランを制御",
     title: "プランごとに予約できる範囲を自動制御",
     desc: "同時予約枠数・1日の利用回数・利用可能な曜日／時間帯をプランごとに設定。デイタイム会員が夜や土日を選ぶと、理由付きで予約不可になります。",
     persona: { id: "m_0002", label: "佐藤 美咲さん（デイタイム）で体験", to: "/member/reserve" },
   },
   {
     no: "03",
-    icon: <Lock size={20} />,
+    icon: <Lock size={18} />,
+    photo: memberPhone,
+    pos: "object-[48%_35%]",
+    alt: "スマホでカード情報を再登録する会員",
     title: "決済エラー → 予約ロック → カード再登録 → 再決済",
     desc: "月額の引き落とし失敗を検知すると自動で予約を停止。会員がカードを再登録したら、店舗側のボタン1つで未払い分を再決済し、ロックを解除します。",
     persona: { id: "m_0003", label: "高橋 誠さん（未払いロック中）で体験", to: "/member" },
   },
   {
     no: "04",
-    icon: <LayoutDashboard size={20} />,
+    icon: <LayoutDashboard size={18} />,
+    photo: ownerLaptop,
+    pos: "object-[64%_45%]",
+    alt: "店舗の管理画面で売上を確認するオーナー",
     title: "店舗運営は管理画面ひとつで完結",
     desc: "カレンダーでの枠追加・メンテナンス設定、プラン別会員数の集計、申請の承認、売上CSV出力、hacomonoからの会員CSV取り込みまで対応しています。",
     link: { href: "/admin", label: "店舗管理画面を開く" },
@@ -104,120 +135,48 @@ const COSTS = [
   { item: "バックアップ・死活監視", cost: "0〜500円", note: "日次バックアップ・障害通知" },
 ];
 
+const PHONE_SCALE = 0.56;
+
+/** 参考サイトと同じく、傾けた写真を重ね、手前に実際のデモ画面を表示したスマホを置く */
 function HeroVisual() {
-  const grid = [
-    ["ok", "ok", "x", "ok"],
-    ["x", "ok", "x", "lesson"],
-    ["x", "x", "ok", "lesson"],
-    ["ok", "x", "x", "x"],
-    ["ok", "ok", "ok", "x"],
-  ];
+  const photo = "absolute overflow-hidden rounded-[6px] bg-white shadow-[0_22px_44px_-20px_rgba(1,23,72,0.5)] ring-1 ring-black/5";
   return (
-    <div className="relative mx-auto h-[440px] w-full max-w-[520px]">
-      {/* admin window */}
-      <div className="absolute right-0 top-6 w-[78%] overflow-hidden rounded-xl border border-line bg-white shadow-pop">
-        <div className="flex items-center gap-1.5 border-b border-line-2 bg-mist px-3 py-2">
-          <span className="h-2 w-2 rounded-full bg-red-300" />
-          <span className="h-2 w-2 rounded-full bg-amber-300" />
-          <span className="h-2 w-2 rounded-full bg-emerald-300" />
-          <span className="ml-2 text-[10px] font-bold text-ink-3">店舗管理画面</span>
-        </div>
-        <div className="grid grid-cols-[56px_1fr]">
-          <div className="space-y-2 bg-navy-900 p-2.5">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <div key={i} className={`h-2 rounded-full ${i === 0 ? "bg-sun-400" : "bg-white/20"}`} />
-            ))}
-          </div>
-          <div className="space-y-3 p-3.5">
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                ["総会員数", "53"],
-                ["今月売上", "84.2万"],
-                ["本日予約", "27"],
-              ].map(([k, v]) => (
-                <div key={k} className="rounded-lg border border-line-2 p-2">
-                  <p className="text-[8px] text-ink-3">{k}</p>
-                  <p className="font-en text-sm font-bold text-ink">{v}</p>
-                </div>
-              ))}
-            </div>
-            <div className="rounded-lg border border-line-2 p-2.5">
-              <p className="mb-2 text-[8px] font-bold text-ink-3">月別売上</p>
-              <div className="flex h-16 items-end gap-2 border-b border-line-2">
-                {[40, 52, 61, 58, 72, 86].map((h, i) => (
-                  <div key={i} className={`w-3 rounded-t ${i === 5 ? "bg-navy-700" : "bg-navy-200"}`} style={{ height: `${h}%` }} />
-                ))}
-              </div>
-            </div>
-            <div className="space-y-1.5 rounded-lg border border-line-2 p-2.5">
-              <p className="text-[8px] font-bold text-ink-3">プラン別会員数</p>
-              {[
-                ["レギュラー", 82],
-                ["プレミアム", 46],
-                ["デイタイム", 40],
-                ["ホリデー", 34],
-              ].map(([k, w]) => (
-                <div key={k} className="flex items-center gap-2">
-                  <span className="w-12 text-[8px] text-ink-2">{k}</span>
-                  <div className="h-1.5 flex-1 rounded-full bg-navy-50">
-                    <div className="h-1.5 rounded-full bg-navy-700" style={{ width: `${w}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+    <div className="relative mx-auto h-[540px] w-[560px] shrink-0 max-sm:[zoom:0.6] max-[359px]:[zoom:0.52]">
+      <div className={cx(photo, "left-0 top-[78px] h-[300px] w-[238px] -rotate-6")}>
+        <Image src={golfSwing} alt="打席でスイングする会員" fill sizes="240px" preload placeholder="blur" className="object-cover" />
       </div>
+      <div className={cx(photo, "right-0 top-[6px] h-[176px] w-[262px] rotate-[4deg]")}>
+        <Image src={boothNavy} alt="紺の壁の打席。スクリーンとゴルフマット" fill sizes="270px" preload placeholder="blur" className="object-cover object-[84%_58%]" />
+      </div>
+      <div className={cx(photo, "bottom-[6px] right-[10px] h-[232px] w-[188px] -rotate-[4deg]")}>
+        <Image src={entranceLock} alt="入口のスマートロックにスマホをかざす様子" fill sizes="190px" placeholder="blur" className="object-cover object-[60%_50%]" />
+      </div>
+
       {/* phone */}
-      <div className="absolute bottom-0 left-0 w-[205px] rounded-[2rem] border-[7px] border-ink bg-white shadow-pop">
-        <div className="mx-auto mt-1.5 h-1.5 w-12 rounded-full bg-ink/80" />
-        <div className="px-3 pb-4 pt-2">
-          <p className="font-en text-[10px] font-extrabold text-navy-700">
-            GOLF STUDIO <span className="text-sun-500">24</span>
-          </p>
-          <div className="mt-2 flex gap-1">
-            {["今日", "金", "土", "日", "月"].map((d, i) => (
-              <div key={d} className={`flex-1 rounded-md py-1 text-center text-[8px] font-bold ${i === 0 ? "bg-navy-700 text-white" : "bg-mist text-ink-2"}`}>
-                {d}
-              </div>
-            ))}
-          </div>
-          <div className="mt-2 grid grid-cols-[22px_repeat(4,1fr)] gap-[3px] text-[7px]">
-            <span />
-            {[1, 2, 3, 4].map((b) => (
-              <span key={b} className="text-center font-bold text-ink-3">
-                {b}
-              </span>
-            ))}
-            {grid.map((row, ri) => (
-              <div key={ri} className="contents">
-                <span className="font-en py-1 text-ink-3">{18 + ri}:00</span>
-                {row.map((c, ci) => (
-                  <span
-                    key={ci}
-                    className={`grid place-items-center rounded py-1 font-bold ${
-                      c === "ok" ? "bg-navy-50 text-navy-700" : c === "lesson" ? "bg-sun-100 text-sun-700" : "bg-mist text-ink-4"
-                    }`}
-                  >
-                    {c === "ok" ? "○" : c === "lesson" ? "L" : "×"}
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-          <div className="mt-3 rounded-xl bg-navy-700 p-2.5 text-white">
-            <p className="text-[8px] text-white/70">入室キー（Akerun）</p>
-            <p className="font-en text-xs font-bold">19:50 – 21:00</p>
-            <div className="mt-1.5 rounded-md bg-sun-400 py-1 text-center text-[8px] font-bold text-ink">解錠する</div>
-          </div>
+      <div className="absolute left-[164px] top-[30px] rotate-[2deg]" style={{ width: PHONE_W * PHONE_SCALE, height: PHONE_H * PHONE_SCALE }}>
+        <div className="origin-top-left" style={{ transform: `scale(${PHONE_SCALE})` }}>
+          <PhoneFrame>
+            <StatusBar className="bg-white" />
+            <Image src={memberHomeShot} alt="会員アプリのホーム画面（次回の予約と入室キー）" width={390} height={790} preload className="h-auto w-full" />
+          </PhoneFrame>
         </div>
       </div>
-      {/* floating badge */}
-      <div className="absolute left-[46%] top-0 flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold shadow-card">
-        <span className="grid h-5 w-5 place-items-center rounded-full bg-emerald-500 text-white">
-          <CircleCheck size={12} />
+
+      {/* floating notes */}
+      <div className="absolute left-[392px] top-[214px] flex animate-pop items-center gap-2 whitespace-nowrap rounded-full bg-white py-1.5 pl-1.5 pr-3.5 text-[12px] font-bold shadow-[0_10px_30px_-10px_rgba(1,23,72,0.35)]">
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-emerald-500 text-white">
+          <CircleCheck size={14} />
         </span>
         合鍵を自動発行しました
+      </div>
+      <div className="absolute left-[-6px] top-[408px] flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 shadow-[0_10px_30px_-10px_rgba(1,23,72,0.35)]">
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-navy-700 text-sun-400">
+          <CalendarCheck size={16} />
+        </span>
+        <span className="leading-tight">
+          <span className="block text-[10px] font-bold text-ink-3">予約が確定しました</span>
+          <span className="font-en block text-[13px] font-extrabold text-ink">BOOTH 2・19:00–20:00</span>
+        </span>
       </div>
     </div>
   );
@@ -234,7 +193,7 @@ export default function Home() {
             <DemoTag />
           </div>
           <nav className="flex items-center gap-2">
-            <Link href="/member/login" className={buttonClass("ghost", "sm", false, "hidden sm:inline-flex")}>
+            <Link href="/member/login" className={buttonClass("ghost", "sm", false, "max-sm:hidden!")}>
               会員アプリ
             </Link>
             <Link href="/admin" className={buttonClass("primary", "sm")}>
@@ -245,51 +204,55 @@ export default function Home() {
       </header>
 
       {/* hero */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-surface to-white">
-        <div className="absolute -right-40 -top-40 h-[480px] w-[480px] rounded-full bg-sun-100/60 blur-3xl" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 lg:grid-cols-[1.05fr_1fr] lg:py-20">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-bold text-navy-700 shadow-card">
-              <span className="h-1.5 w-1.5 rounded-full bg-sun-500" />
-              インドアゴルフスタジオ専用／無人・省人運営向け
-            </p>
-            <h1 className="mt-5 text-[32px] font-black leading-[1.35] tracking-tight text-ink sm:text-[42px]">
-              <span className="inline-block">予約・会員・決済・</span>
-              <span className="inline-block">入退室を、</span>
-              <br />
-              <span className="relative inline-block">
-                <span className="relative z-10">ひとつのシステムで。</span>
-                <span className="absolute inset-x-0 bottom-1 z-0 h-3 bg-sun-300/70" />
-              </span>
-            </h1>
-            <p className="mt-5 max-w-xl text-[15px] leading-loose text-ink-2">
-              現在hacomonoで運用されている実務機能をベースに、1店舗・4打席の運営に必要な機能だけに絞り込んだ自社専用システムのデモ版です。
-              実際の操作感をそのままお試しいただけます。
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/member/login" className={buttonClass("primary", "lg")}>
-                <Smartphone size={18} />
-                会員アプリを体験する
-              </Link>
-              <Link href="/admin" className={buttonClass("outline", "lg")}>
-                <MonitorSmartphone size={18} />
-                店舗管理画面を見る
-              </Link>
+      <section className="px-3 pt-3 sm:px-4 sm:pt-4">
+        <div className="relative overflow-hidden rounded-[28px] bg-mist">
+          <div aria-hidden className="grain-circle absolute -bottom-56 -left-40 h-[620px] w-[620px] opacity-70" />
+          <div aria-hidden className="grain-circle absolute -right-32 -top-48 h-[520px] w-[520px] opacity-50" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-5 py-12 lg:grid-cols-[1fr_560px] lg:gap-8 lg:py-16">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-bold text-navy-700 shadow-card">
+                <span className="h-1.5 w-1.5 rounded-full bg-sun-500" />
+                インドアゴルフスタジオ専用／無人・省人運営向け
+              </p>
+              <h1 className="mt-5 text-[32px] font-black leading-[1.35] tracking-tight text-ink sm:text-[42px]">
+                <span className="inline-block">予約・会員・決済・</span>
+                <span className="inline-block">入退室を、</span>
+                <br />
+                <span className="relative inline-block">
+                  <span className="relative z-10">ひとつのシステムで。</span>
+                  <span className="absolute inset-x-0 bottom-1 z-0 h-3 bg-sun-300/70" />
+                </span>
+              </h1>
+              <p className="mt-5 max-w-xl text-[15px] leading-loose text-ink-2">
+                現在hacomonoで運用されている実務機能をベースに、1店舗・4打席の運営に必要な機能だけに絞り込んだ自社専用システムのデモ版です。
+                実際の操作感をそのままお試しいただけます。
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link href="/member/login" className={buttonClass("primary", "lg")}>
+                  <Smartphone size={18} />
+                  会員アプリを体験する
+                </Link>
+                <Link href="/admin" className={buttonClass("outline", "lg")}>
+                  <MonitorSmartphone size={18} />
+                  店舗管理画面を見る
+                </Link>
+              </div>
+              <dl className="mt-10 grid max-w-lg grid-cols-3 gap-2.5 sm:gap-3">
+                {STATS.map((s) => (
+                  <div key={s.v} className="rounded-2xl bg-white/80 p-3 ring-1 ring-ink/5 sm:p-4">
+                    <LineArt name={s.art} size={40} className="text-ink" />
+                    <dt className="font-en mt-3 whitespace-nowrap text-[17px] font-extrabold leading-none text-navy-700 sm:text-[22px]">{s.v}</dt>
+                    <dd className="mt-1.5 text-[10.5px] leading-snug text-ink-3 sm:text-[11px]">
+                      {s.k.map((part) => (
+                        <span key={part} className="inline-block">{part}</span>
+                      ))}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-line pt-6">
-              {[
-                ["4", "打席を個別に管理"],
-                ["24h", "無人運営に対応"],
-                ["1〜2万円", "月額維持費の目安"],
-              ].map(([v, k]) => (
-                <div key={k}>
-                  <dt className="font-en text-2xl font-extrabold text-navy-700">{v}</dt>
-                  <dd className="mt-1 text-xs text-ink-3">{k}</dd>
-                </div>
-              ))}
-            </dl>
+            <HeroVisual />
           </div>
-          <HeroVisual />
         </div>
       </section>
 
@@ -302,25 +265,28 @@ export default function Home() {
           <ClientGate compact>
             <div className="mt-8 grid gap-5 md:grid-cols-2">
               {SCENARIOS.map((s) => (
-                <div key={s.no} className="flex flex-col rounded-2xl bg-white p-6 shadow-card">
-                  <div className="flex items-center gap-3">
-                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-navy-700 text-sun-400">{s.icon}</span>
-                    <span className="font-en text-3xl font-extrabold text-navy-100">{s.no}</span>
+                <div key={s.no} className="grid overflow-hidden rounded-2xl bg-white shadow-card lg:grid-cols-[40%_1fr]">
+                  <div className="relative aspect-[16/9] lg:aspect-auto lg:min-h-[300px]">
+                    <Image src={s.photo} alt={s.alt} fill sizes="(min-width: 1024px) 230px, (min-width: 768px) 50vw, 100vw" placeholder="blur" className={cx("object-cover", s.pos)} />
+                    <span className="font-en absolute left-3 top-3 grid h-9 min-w-9 place-items-center rounded-lg bg-white px-1.5 text-[15px] font-extrabold text-navy-700 shadow-sm">{s.no}</span>
                   </div>
-                  <h3 className="mt-4 text-[17px] font-bold leading-snug">{s.title}</h3>
-                  <p className="mt-2 flex-1 text-[13px] leading-relaxed text-ink-2">{s.desc}</p>
-                  <div className="mt-5">
-                    {s.persona ? (
-                      <PersonaButton memberId={s.persona.id} to={s.persona.to} className={buttonClass("soft", "md", true)}>
-                        {s.persona.label}
-                        <ArrowRight size={16} />
-                      </PersonaButton>
-                    ) : (
-                      <Link href={s.link!.href} className={buttonClass("soft", "md", true)}>
-                        {s.link!.label}
-                        <ArrowRight size={16} />
-                      </Link>
-                    )}
+                  <div className="flex flex-col p-6">
+                    <span className="grid h-9 w-9 place-items-center rounded-lg bg-navy-50 text-navy-700">{s.icon}</span>
+                    <h3 className="mt-3.5 text-[17px] font-bold leading-snug">{s.title}</h3>
+                    <p className="mt-2 flex-1 text-[13px] leading-relaxed text-ink-2">{s.desc}</p>
+                    <div className="mt-5">
+                      {s.persona ? (
+                        <PersonaButton memberId={s.persona.id} to={s.persona.to} className={buttonClass("soft", "md", true)}>
+                          {s.persona.label}
+                          <ArrowRight size={16} />
+                        </PersonaButton>
+                      ) : (
+                        <Link href={s.link!.href} className={buttonClass("soft", "md", true)}>
+                          {s.link!.label}
+                          <ArrowRight size={16} />
+                        </Link>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}

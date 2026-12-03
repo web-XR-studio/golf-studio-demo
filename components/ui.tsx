@@ -6,6 +6,7 @@ import { cx } from "@/lib/format";
 import { buttonClass, type BtnSize, type BtnVariant } from "@/lib/button";
 import { useToast } from "@/lib/store";
 import type { Member, MemberStatus } from "@/lib/types";
+import { LineArt, type LineArtName } from "./line-art";
 
 /* ---------------- Button ---------------- */
 export { buttonClass };
@@ -273,7 +274,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 animate-fade-in bg-navy-900/45" onClick={onClose} />
-      <div className="relative flex max-h-[88vh] w-full max-w-[440px] animate-slide-up flex-col rounded-t-3xl bg-white shadow-pop">
+      <div className="relative flex max-h-[88%] w-full max-w-[440px] animate-slide-up flex-col rounded-t-3xl bg-white shadow-pop">
         <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-line" />
         {title && (
           <div className="flex items-center justify-between px-5 pb-2 pt-3">
@@ -283,18 +284,18 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
             </button>
           </div>
         )}
-        <div className="overflow-y-auto px-5 pb-4">{children}</div>
-        {footer && <div className="border-t border-line-2 px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">{footer}</div>}
+        <div className={cx("overflow-y-auto px-5", footer ? "pb-4" : "pb-[max(16px,env(safe-area-inset-bottom),var(--home-indicator,0px))]")}>{children}</div>
+        {footer && <div className="border-t border-line-2 px-5 pb-[max(16px,env(safe-area-inset-bottom),var(--home-indicator,0px))] pt-3">{footer}</div>}
       </div>
     </div>
   );
 }
 
 /* ---------------- Misc ---------------- */
-export function EmptyState({ icon, title, desc, action }: { icon: ReactNode; title: string; desc?: string; action?: ReactNode }) {
+export function EmptyState({ icon, art, title, desc, action }: { icon?: ReactNode; art?: LineArtName; title: string; desc?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-10 text-center">
-      <div className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-mist text-ink-3">{icon}</div>
+      {art ? <LineArt name={art} size={84} className="mb-4 text-navy-800" /> : <div className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-mist text-ink-3">{icon}</div>}
       <p className="text-sm font-bold text-ink-2">{title}</p>
       {desc && <p className="mt-1 text-xs leading-relaxed text-ink-3">{desc}</p>}
       {action && <div className="mt-4">{action}</div>}

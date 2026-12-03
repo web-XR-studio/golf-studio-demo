@@ -24,6 +24,19 @@ import { daysLabel, isUpcoming, keyState, timeBandLabel, usageOf } from "@/lib/r
 import { useStore } from "@/lib/store";
 import { Badge, buttonClass, Card, Notice } from "@/components/ui";
 import { KeyPill, KeySheet } from "@/components/member/key-sheet";
+import { LineArt } from "@/components/line-art";
+import type { Notice as NoticeItem } from "@/lib/types";
+import Image, { type StaticImageData } from "next/image";
+import boothBright from "@/assets/photos/booth-bright.webp";
+import maintenancePhoto from "@/assets/photos/maintenance.webp";
+import nightPhoto from "@/assets/photos/studio-night.webp";
+import friendsPhoto from "@/assets/photos/friends-highfive.webp";
+
+const NOTICE_PHOTO: Record<NoticeItem["tag"], StaticImageData> = {
+  メンテナンス: maintenancePhoto,
+  お知らせ: nightPhoto,
+  キャンペーン: friendsPhoto,
+};
 
 export default function MemberHome() {
   const { member, plan } = useMe();
@@ -137,10 +150,14 @@ export default function MemberHome() {
         </Card>
       ) : (
         <Card className="relative overflow-hidden p-5">
-          <div className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-sun-100" />
           <div className="relative">
-            <p className="text-[13px] font-bold">現在、予約はありません</p>
-            <p className="mt-1 text-xs leading-relaxed text-ink-3">空いている打席を選んで、すぐに予約できます。予約が確定すると入室キーが自動で発行されます。</p>
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] font-bold">現在、予約はありません</p>
+                <p className="mt-1 text-xs leading-relaxed text-ink-3">空いている打席を選んで、すぐに予約できます。予約が確定すると入室キーが自動で発行されます。</p>
+              </div>
+              <LineArt name="phoneKey" size={58} className="mt-0.5 text-navy-800" />
+            </div>
             <Link href="/member/reserve" className={buttonClass(member.status === "active" ? "primary" : "outline", "lg", true, "mt-4")}>
               <CalendarPlus size={18} />
               打席を予約する
@@ -191,20 +208,21 @@ export default function MemberHome() {
           {notices.map((n) => (
             <li key={n.id}>
               <button onClick={() => setOpenNotice(openNotice === n.id ? null : n.id)} className="flex w-full items-start gap-3 px-4 py-3 text-left">
-                <span className="mt-0.5 shrink-0">
-                  {n.tag === "メンテナンス" ? (
-                    <Badge tone="amber" icon={<Wrench size={10} />}>
-                      {n.tag}
-                    </Badge>
-                  ) : n.tag === "キャンペーン" ? (
-                    <Badge tone="sun">{n.tag}</Badge>
-                  ) : (
-                    <Badge tone="blue">{n.tag}</Badge>
-                  )}
-                </span>
+                <Image src={NOTICE_PHOTO[n.tag]} alt="" sizes="64px" placeholder="blur" className="aspect-square w-16 shrink-0 rounded-lg object-cover" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-bold leading-snug">{n.title}</span>
-                  <span className="mt-0.5 block text-[11px] text-ink-3">{fmtDate(n.date)}</span>
+                  <span className="flex items-center gap-2">
+                    {n.tag === "メンテナンス" ? (
+                      <Badge tone="amber" icon={<Wrench size={10} />}>
+                        {n.tag}
+                      </Badge>
+                    ) : n.tag === "キャンペーン" ? (
+                      <Badge tone="sun">{n.tag}</Badge>
+                    ) : (
+                      <Badge tone="blue">{n.tag}</Badge>
+                    )}
+                    <span className="text-[11px] text-ink-3">{fmtDate(n.date)}</span>
+                  </span>
+                  <span className="mt-1 block text-[13px] font-bold leading-snug">{n.title}</span>
                   {openNotice === n.id && <span className="mt-2 block animate-fade-in text-xs leading-relaxed text-ink-2">{n.body}</span>}
                 </span>
                 <ChevronRight size={16} className={cx("mt-1 shrink-0 text-ink-4 transition", openNotice === n.id && "rotate-90")} />
@@ -215,21 +233,27 @@ export default function MemberHome() {
       </Card>
 
       {/* studio info */}
-      <Card className="p-4">
-        <p className="text-[13px] font-bold">店舗情報</p>
-        <div className="mt-3 space-y-2 text-xs text-ink-2">
-          <p className="flex items-center gap-2">
-            <Clock size={14} className="text-ink-4" />
-            24時間営業（無人運営）・全4打席
-          </p>
-          <p className="flex items-center gap-2">
-            <MapPin size={14} className="text-ink-4" />
-            愛知県〇〇市〇〇町1-2-3 〇〇ビル2F（デモ表記）
-          </p>
-          <p className="flex items-center gap-2">
-            <KeyRound size={14} className="text-ink-4" />
-            入室はAkerunの入室キーをご利用ください
-          </p>
+      <Card className="overflow-hidden">
+        <div className="relative aspect-[2/1]">
+          <Image src={boothBright} alt="明るい店内の打席。スクリーンとゴルフマット" fill sizes="(min-width: 640px) 360px, 100vw" placeholder="blur" className="object-cover object-[50%_64%]" />
+          <span className="absolute bottom-2.5 left-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold text-navy-700 shadow-sm backdrop-blur">全4打席・24時間営業</span>
+        </div>
+        <div className="p-4">
+          <p className="text-[13px] font-bold">店舗情報</p>
+          <div className="mt-3 space-y-2 text-xs text-ink-2">
+            <p className="flex items-center gap-2">
+              <Clock size={14} className="text-ink-4" />
+              24時間営業（無人運営）・全4打席
+            </p>
+            <p className="flex items-center gap-2">
+              <MapPin size={14} className="text-ink-4" />
+              愛知県〇〇市〇〇町1-2-3 〇〇ビル2F（デモ表記）
+            </p>
+            <p className="flex items-center gap-2">
+              <KeyRound size={14} className="text-ink-4" />
+              入室はAkerunの入室キーをご利用ください
+            </p>
+          </div>
         </div>
       </Card>
 

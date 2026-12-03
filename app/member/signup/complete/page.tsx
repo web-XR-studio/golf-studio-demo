@@ -5,6 +5,8 @@ import { CalendarPlus, CircleCheck, KeyRound, MessageCircle, Smartphone } from "
 import { useMe } from "@/lib/hooks";
 import { yen } from "@/lib/format";
 import { buttonClass } from "@/components/ui";
+import Image from "next/image";
+import friendsPhoto from "@/assets/photos/friends-highfive.webp";
 
 export default function SignupCompletePage() {
   const { member, plan } = useMe();
@@ -19,8 +21,12 @@ export default function SignupCompletePage() {
     );
   }
   return (
-    <div className="min-h-full bg-white px-6 pb-10 pt-12 text-center">
-      <div className="mx-auto grid h-20 w-20 animate-pop place-items-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/30">
+    <div className="min-h-full bg-white px-6 pb-10 text-center">
+      <div className="relative -mx-6 aspect-[16/10] overflow-hidden">
+        <Image src={friendsPhoto} alt="打席でハイタッチする会員" fill preload sizes="440px" placeholder="blur" className="object-cover object-[50%_30%]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white" />
+      </div>
+      <div className="relative mx-auto -mt-12 grid h-20 w-20 animate-pop place-items-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/30 ring-4 ring-white">
         <CircleCheck size={42} />
       </div>
       <h1 className="mt-5 text-xl font-black">入会手続きが完了しました</h1>

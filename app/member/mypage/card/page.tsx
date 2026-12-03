@@ -8,6 +8,7 @@ import { useMe } from "@/lib/hooks";
 import { useStore } from "@/lib/store";
 import { Button, Notice } from "@/components/ui";
 import { SubHeader } from "@/components/member/sub-header";
+import { LineArt } from "@/components/line-art";
 
 export default function CardPage() {
   const router = useRouter();
@@ -40,6 +41,26 @@ export default function CardPage() {
           <Notice tone="warn" icon={<RefreshCw size={18} />} title="店舗の再決済待ちです">
             カードの再登録は完了しています。店舗で再決済が完了するまでお待ちください。
           </Notice>
+        )}
+
+        {member.status === "locked" && (
+          <div className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-card">
+            <LineArt name="cardRefresh" size={64} className="text-navy-800" />
+            <ol className="min-w-0 flex-1 space-y-1.5 text-xs">
+              {[
+                { t: "新しいカードを登録", done: member.cardReRegistered || updated },
+                { t: "店舗で未払い分を再決済", done: false },
+                { t: "予約の停止が解除されます", done: false },
+              ].map((s, i) => (
+                <li key={s.t} className={cx("flex items-center gap-2", s.done ? "text-emerald-700" : "text-ink-2")}>
+                  <span className={cx("grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold", s.done ? "bg-emerald-500 text-white" : "bg-navy-50 text-navy-700")}>
+                    {s.done ? <CircleCheck size={12} /> : i + 1}
+                  </span>
+                  <span className={cx(s.done && "line-through decoration-emerald-600/40")}>{s.t}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         )}
 
         {/* card visual */}

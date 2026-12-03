@@ -60,7 +60,7 @@ export function MemberShell({ children }: { children: ReactNode }) {
         <main className={cx(!isPublic && "pb-6")}>{children}</main>
       </div>
       {!isPublic && (
-        <nav className="z-30 grid shrink-0 grid-cols-4 border-t border-line-2 bg-white pb-[env(safe-area-inset-bottom)]">
+        <nav className="z-30 grid shrink-0 grid-cols-4 border-t border-line-2 bg-white pb-[max(env(safe-area-inset-bottom),var(--home-indicator,0px))]">
           {NAV.map((n) => {
             const active = n.href === "/member" ? pathname === "/member" : pathname.startsWith(n.href);
             const Icon = n.icon;
