@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GOLF STUDIO 24 予約・会員管理システム（デモ版）
 
-## Getting Started
+インドアゴルフスタジオ（1店舗・4打席・無人運営）向けの、予約・会員管理・継続課金・Akerun入退室連携システムのデモです。
+データベースは使わず、仮想データ（ブラウザの localStorage）で動作します。
 
-First, run the development server:
+## 起動方法
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+# 本番ビルド
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Node.js 20 以上が必要です（Next.js 16.5 / React 19.3 / Tailwind CSS 4）。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 公開方法（URLを共有する場合）
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Vercel にリポジトリを接続するか、`npx vercel` でデプロイすると、そのままURLを共有できます。サーバー側の設定や環境変数は不要です。
 
-## Learn More
+## 画面構成
 
-To learn more about Next.js, take a look at the following resources:
+| URL | 内容 |
+| --- | --- |
+| `/` | デモのトップ（体験シナリオ・必須機能の対応表・本番構成と維持費） |
+| `/member/login` | 会員ログイン（LINE／メール／デモ用アカウント） |
+| `/member/signup` | 新規会員登録 → 初期費用の決済（リンク型） |
+| `/member` | 会員ホーム（次回予約・入室キー・利用状況・お知らせ） |
+| `/member/reserve` | 4打席の空き状況・予約・変更（プラン別制限つき） |
+| `/member/reservations` | 予約一覧・キャンセル・入室キー |
+| `/member/mypage` | 契約内容・支払い履歴・プラン変更／休会／退会申請・カード変更 |
+| `/checkout` | 決済代行のリンク型決済画面（デモ） |
+| `/admin` | ダッシュボード（プラン別会員数・月別売上・本日のタイムライン） |
+| `/admin/schedule` | 予約カレンダー・枠の追加・メンテナンス（ブロック）設定 |
+| `/admin/members` | 会員一覧・ステータス・決済状況・詳細（再決済・決済エラー再現） |
+| `/admin/requests` | プラン変更・休会・退会の申請承認 |
+| `/admin/payments` | 決済履歴・売上CSV出力・Webhookログ |
+| `/admin/plans` | プラン料金・予約ルール・入室キー設定 |
+| `/admin/akerun` | 合鍵の発行状況・APIログ |
+| `/admin/import` | hacomono 会員CSVの取り込み（列の対応付け・検証つき） |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## デモの見どころ
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. **予約 → 入室キー自動発行**：山本さんで予約すると、開始10分前〜終了時刻だけ有効な合鍵が発行されます。変更・キャンセルで自動的に再発行・削除されます。
+2. **プラン別の予約制限**：佐藤さん（デイタイム）で夜や土日を選ぶと、理由つきで予約できません。山本さん（同時予約2枠）は3枠目が予約できません。
+3. **未払いロック → カード再登録 → 店舗で再決済**：高橋さんでカードを再登録 → 管理画面の会員詳細で「未払い分を再決済」→ ロック解除・合鍵の再発行。
+   管理画面の会員詳細にある「決済エラーをシミュレート」で、任意の会員をロック状態にできます。
+4. **管理画面**：枠の追加（繰り返し作成）、メンテナンス設定、申請の承認、売上CSV、会員CSVの取り込み（サンプルCSVあり）。
 
-## Deploy on Vercel
+テストカード：`4242 4242 4242 4242`（成功）／`4000 0000 0000 0002`（失敗）
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+操作内容はブラウザごとに保存されます。初期状態に戻すには、各画面の「デモデータをリセット」を押してください。
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## ディレクトリ構成
+
+```
+app/            画面（App Router）
+  member/       会員アプリ（スマホ表示）
+  admin/        店舗管理画面
+  checkout/     リンク型決済画面（デモ）
+components/     UI部品（ui.tsx・会員／管理画面用コンポーネント）
+lib/
+  types.ts      データ型
+  seed.ts       仮想データの生成（会員56名・予約・決済・合鍵など）
+  store.ts      状態管理（zustand + localStorage）と業務ロジック
+  rules.ts      予約可否の判定（プラン別制限）・合鍵の状態判定
+  csv.ts        CSVの出力・読み込み（BOM付きUTF-8／Shift_JIS対応）
+```
+
+本番化の際は `lib/store.ts` の各アクションを、Supabase（PostgreSQL）・決済代行のAPI／Webhook・Akerun API の呼び出しに置き換えます。

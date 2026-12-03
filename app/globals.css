@@ -1,26 +1,100 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  /* Brand: deep navy + warm yellow accent, light gray surfaces */
+  --color-navy-50: #eef2fb;
+  --color-navy-100: #dbe3f5;
+  --color-navy-200: #b6c6ea;
+  --color-navy-300: #849fd8;
+  --color-navy-400: #4f72c0;
+  --color-navy-500: #2449a6;
+  --color-navy-600: #0e358f;
+  --color-navy-700: #012677;
+  --color-navy-800: #011d5c;
+  --color-navy-900: #011748;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-sun-50: #fffaea;
+  --color-sun-100: #fff1c4;
+  --color-sun-200: #fee68f;
+  --color-sun-300: #fddc66;
+  --color-sun-400: #fdd247;
+  --color-sun-500: #e9b916;
+  --color-sun-700: #8a6a00;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-ink: #181818;
+  --color-ink-2: #4f4f4f;
+  --color-ink-3: #767676;
+  --color-ink-4: #a3a3a3;
+  --color-line: #e2e5ea;
+  --color-line-2: #eceef2;
+  --color-surface: #f7f7f7;
+  --color-mist: #eff1f4;
+
+  --font-sans: var(--font-noto), "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  --font-en: var(--font-inter), var(--font-noto), sans-serif;
+
+  --shadow-card: 0 1px 2px rgba(1, 23, 72, 0.04), 0 4px 16px rgba(1, 23, 72, 0.06);
+  --shadow-pop: 0 12px 40px rgba(1, 23, 72, 0.18);
+
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-slide-up: slide-up 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-pop: pop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-feature-settings: "palt";
+  letter-spacing: 0.02em;
+}
+
+.font-en {
+  font-family: var(--font-en);
+  letter-spacing: 0;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Maintenance block hatch */
+.hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(118, 118, 118, 0.14) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+::selection {
+  background: var(--color-sun-200);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+  cursor: pointer;
 }
