@@ -1,27 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { useStore, toast } from "@/lib/store";
 import { cx } from "@/lib/format";
 import { Button, Modal } from "./ui";
-
-export function PersonaButton({ memberId, to = "/member", children, className }: { memberId: string; to?: string; children: ReactNode; className?: string }) {
-  const router = useRouter();
-  const loginAs = useStore((s) => s.loginAs);
-  return (
-    <button
-      className={className}
-      onClick={() => {
-        loginAs(memberId);
-        router.push(to);
-      }}
-    >
-      {children}
-    </button>
-  );
-}
 
 export function ResetDemoButton({ className, compact }: { className?: string; compact?: boolean }) {
   const reset = useStore((s) => s.reset);

@@ -16,7 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import { ClientGate } from "@/components/client-gate";
-import { PersonaButton, ResetDemoButton } from "@/components/demo-actions";
+import { ResetDemoButton } from "@/components/demo-actions";
 import { Logo } from "@/components/logo";
 import { DemoTag } from "@/components/ui";
 import { LineArt, type LineArtName } from "@/components/line-art";
@@ -49,7 +49,7 @@ const SCENARIOS = [
     alt: "入口のスマートロックにスマホをかざしてチェックインする会員",
     title: "予約すると、入室キーが自動で発行される",
     desc: "4打席の空き状況から予約すると、Akerun APIで「開始10分前〜終了時刻」だけ有効な合鍵を自動発行。変更・キャンセル時は自動で再発行・削除されます。",
-    persona: { id: "m_0001", label: "山本 健太さん（レギュラー）で体験", to: "/member/reserve" },
+    link: { href: "/try/booking", label: "山本 健太さん（レギュラー）で体験" },
   },
   {
     no: "02",
@@ -59,7 +59,7 @@ const SCENARIOS = [
     alt: "夜のスタジオ。時間帯ごとに予約できるプランを制御",
     title: "プランごとに予約できる範囲を自動制御",
     desc: "同時予約枠数・1日の利用回数・利用可能な曜日／時間帯をプランごとに設定。デイタイム会員が夜や土日を選ぶと、理由付きで予約不可になります。",
-    persona: { id: "m_0002", label: "佐藤 美咲さん（デイタイム）で体験", to: "/member/reserve" },
+    link: { href: "/try/plan-limit", label: "佐藤 美咲さん（デイタイム）で体験" },
   },
   {
     no: "03",
@@ -69,7 +69,7 @@ const SCENARIOS = [
     alt: "スマホでカード情報を再登録する会員",
     title: "決済エラー → 予約ロック → カード再登録 → 再決済",
     desc: "月額の引き落とし失敗を検知すると自動で予約を停止。会員がカードを再登録したら、店舗側のボタン1つで未払い分を再決済し、ロックを解除します。",
-    persona: { id: "m_0003", label: "高橋 誠さん（未払いロック中）で体験", to: "/member" },
+    link: { href: "/try/card-update", label: "高橋 誠さん（未払いロック中）で体験" },
   },
   {
     no: "04",
@@ -262,36 +262,27 @@ export default function Home() {
           <p className="font-en text-xs font-bold tracking-[0.2em] text-sun-500">DEMO SCENARIO</p>
           <h2 className="mt-2 text-2xl font-black sm:text-3xl">デモで確認いただきたい4つのポイント</h2>
           <p className="mt-3 text-sm leading-relaxed text-ink-2">ボタンを押すと、デモ用の会員でログインした状態で該当画面が開きます。</p>
-          <ClientGate compact>
-            <div className="mt-8 grid gap-5 md:grid-cols-2">
-              {SCENARIOS.map((s) => (
-                <div key={s.no} className="grid overflow-hidden rounded-2xl bg-white shadow-card lg:grid-cols-[40%_1fr]">
-                  <div className="relative aspect-[16/9] lg:aspect-auto lg:min-h-[300px]">
-                    <Image src={s.photo} alt={s.alt} fill sizes="(min-width: 1024px) 230px, (min-width: 768px) 50vw, 100vw" placeholder="blur" className={cx("object-cover", s.pos)} />
-                    <span className="font-en absolute left-3 top-3 grid h-9 min-w-9 place-items-center rounded-lg bg-white px-1.5 text-[15px] font-extrabold text-navy-700 shadow-sm">{s.no}</span>
-                  </div>
-                  <div className="flex flex-col p-6">
-                    <span className="grid h-9 w-9 place-items-center rounded-lg bg-navy-50 text-navy-700">{s.icon}</span>
-                    <h3 className="mt-3.5 text-[17px] font-bold leading-snug">{s.title}</h3>
-                    <p className="mt-2 flex-1 text-[13px] leading-relaxed text-ink-2">{s.desc}</p>
-                    <div className="mt-5">
-                      {s.persona ? (
-                        <PersonaButton memberId={s.persona.id} to={s.persona.to} className={buttonClass("soft", "md", true)}>
-                          {s.persona.label}
-                          <ArrowRight size={16} />
-                        </PersonaButton>
-                      ) : (
-                        <Link href={s.link!.href} className={buttonClass("soft", "md", true)}>
-                          {s.link!.label}
-                          <ArrowRight size={16} />
-                        </Link>
-                      )}
-                    </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            {SCENARIOS.map((s) => (
+              <div key={s.no} className="grid overflow-hidden rounded-2xl bg-white shadow-card lg:grid-cols-[40%_1fr]">
+                <div className="relative aspect-[16/9] lg:aspect-auto lg:min-h-[300px]">
+                  <Image src={s.photo} alt={s.alt} fill sizes="(min-width: 1024px) 230px, (min-width: 768px) 50vw, 100vw" placeholder="blur" className={cx("object-cover", s.pos)} />
+                  <span className="font-en absolute left-3 top-3 grid h-9 min-w-9 place-items-center rounded-lg bg-white px-1.5 text-[15px] font-extrabold text-navy-700 shadow-sm">{s.no}</span>
+                </div>
+                <div className="flex flex-col p-6">
+                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-navy-50 text-navy-700">{s.icon}</span>
+                  <h3 className="mt-3.5 text-[17px] font-bold leading-snug">{s.title}</h3>
+                  <p className="mt-2 flex-1 text-[13px] leading-relaxed text-ink-2">{s.desc}</p>
+                  <div className="mt-5">
+                    <Link href={s.link.href} className={buttonClass("soft", "md", true)}>
+                      {s.link.label}
+                      <ArrowRight size={16} />
+                    </Link>
                   </div>
                 </div>
-              ))}
-            </div>
-          </ClientGate>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

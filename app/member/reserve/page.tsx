@@ -33,8 +33,14 @@ export default function ReservePage() {
 
   const changing = changeId ? reservations.find((r) => r.id === changeId && r.status === "confirmed") : undefined;
 
-  const [date, setDate] = useState(changing?.date ?? today);
-  const [tab, setTab] = useState<"free" | "lesson">(changing?.type === "lesson" ? "lesson" : "free");
+  // 体験用リンク（/try/...）から ?date=YYYY-MM-DD&tab=lesson で初期表示を指定できる
+  const [date, setDate] = useState(() => {
+    if (changing) return changing.date;
+    const d = params.get("date");
+    const last = addDays(todayStr(), settings.reserveDaysAhead);
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= todayStr() && d <= last ? d : todayStr();
+  });
+  const [tab, setTab] = useState<"free" | "lesson">((changing?.type ?? params.get("tab")) === "lesson" ? "lesson" : "free");
   const [showNight, setShowNight] = useState(false);
   const [selected, setSelected] = useState<Slot | null>(null);
   const [done, setDone] = useState<Reservation | null>(null);
